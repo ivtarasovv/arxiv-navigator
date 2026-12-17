@@ -1,4 +1,4 @@
-"""Локальная MLX или внешний Chat Completions. Ключ остаётся в HTTP-заголовке."""
+"""Провайдеры модели — GigaChat, локальная MLX или совместимый Chat Completions."""
 import json
 import os
 import re
@@ -10,12 +10,15 @@ from importlib.util import find_spec
 import httpx
 from dotenv import load_dotenv
 
+from gigachat_api import GigaChat
 from papers import ROOT
 
 load_dotenv(ROOT / ".env")
 local = (ROOT / ".local/qwen/model.safetensors").exists() and find_spec("mlx_lm")
 PROVIDER = os.getenv("PROVIDER", "mlx" if local else "rules")
-MODEL = os.getenv("MODEL", {"mlx": ".local/qwen", "rules": "extractive"}.get(PROVIDER, "gpt-4o-mini"))
+DEFAULT_MODELS = {"gigachat": "GigaChat-3-Ultra", "mlx": ".local/qwen", "openai": "gpt-4o-mini"}
+MODEL = "extractive" if PROVIDER == "rules" else os.getenv("MODEL", DEFAULT_MODELS.get(PROVIDER))
+gigachat = GigaChat() if PROVIDER == "gigachat" else None
 JUDGE_MODEL = os.getenv("JUDGE_MODEL", MODEL)
 # Один поток владеет состоянием Metal и освобождает его до завершения Python.
 WORKER = ThreadPoolExecutor(max_workers=1)
@@ -61,18 +64,21 @@ def complete(system, data, usage, deadline, *, judge=False, limit=220):
         except WorkerTimeout as exc:
             future.cancel()
             raise TimeoutError from exc
-    elif PROVIDER == "openai":
+    elif PROVIDER in ("openai", "gigachat"):
         # Верхняя оценка по байтам до отправки, затем учёт по показаниям API.
         if len(json.dumps(messages, ensure_ascii=False).encode()) + 64 + limit > left:
             raise Limit
-        url = os.getenv("BASE_URL", "https://api.openai.com/v1").rstrip("/")
-        key = os.getenv("API_KEY")
-        headers = {"Authorization": f"Bearer {key}"} if key else {}
-        response = httpx.post(url + "/chat/completions", headers=headers,
-                              json=dict(model=model, messages=messages, temperature=0, max_tokens=limit),
-                              timeout=min(30, max(.1, deadline - time.monotonic())))
-        response.raise_for_status()
-        body = response.json()
+        payload = dict(model=model, messages=messages, temperature=0, max_tokens=limit)
+        if PROVIDER == "gigachat":
+            body = gigachat.chat(payload, deadline)
+        else:
+            url = os.getenv("BASE_URL", "https://api.openai.com/v1").rstrip("/")
+            key = os.getenv("API_KEY")
+            headers = {"Authorization": f"Bearer {key}"} if key else {}
+            response = httpx.post(url + "/chat/completions", headers=headers, json=payload,
+                                  timeout=min(30, max(.1, deadline - time.monotonic())))
+            response.raise_for_status()
+            body = response.json()
         raw = body["choices"][0]["message"]["content"]
         stats = body.get("usage") or {}
         n_in = stats.get("prompt_tokens", len(json.dumps(messages)) // 3)

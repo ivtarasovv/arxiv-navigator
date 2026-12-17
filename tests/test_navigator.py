@@ -80,6 +80,15 @@ class NavigatorTest(unittest.TestCase):
         self.assertEqual(state["status"], "blocked")
         self.assertFalse(state["pending"] or state["saved"])
 
+    def test_explicit_topic_overrides_model_parameters(self):
+        calls = [{"tool": "search_arxiv", "args": {"query": "wrong:query", "limit": 999}},
+                 {"tool": "read_papers", "args": {"focus": "metric"}}, {"tool": "answer"}]
+        with patch.object(llm, "PROVIDER", "gigachat"), patch.object(llm, "complete", side_effect=calls):
+            state = self.send(QUERY).json()
+        self.assertEqual(state["status"], "answer")
+        self.assertEqual(state["trace"][0]["args"], {"query": QUERY["topic"]})
+        self.assertEqual(len(state["rows"]), 3)
+
     def test_limits_and_timeout(self):
         with patch.object(llm, "PROVIDER", "openai"):
             with patch.object(llm, "complete", return_value={"tool":"read_papers","args":{"x":1}}):

@@ -10,6 +10,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 import evidence
+from gigachat_api import GigaChatError
 import llm
 import papers
 
@@ -163,6 +164,9 @@ def run(state, msg, checkpoint=lambda: None):
             except (TimeoutError, httpx.TimeoutException):
                 event.update(tool="model", result="timeout", tokens=sum(usage.values()) - before)
                 return finish("timeout", "Модель не ответила вовремя. Повторите запрос.")
+            except GigaChatError as exc:
+                event.update(tool="model", result="model_error", tokens=sum(usage.values()) - before)
+                return finish("model_error", str(exc))
             except (httpx.HTTPError, ImportError, OSError, RuntimeError):
                 event.update(tool="model", result="model_error", tokens=sum(usage.values()) - before)
                 return finish("model_error", "Модель недоступна. Проверьте конфигурацию провайдера.")
@@ -209,10 +213,13 @@ def run(state, msg, checkpoint=lambda: None):
         try:
             if name not in TOOLS:
                 raise ValueError
-            args = TOOLS[name].model_validate(choice.get("args", {}))
+            # Явная тема принадлежит пользователю. Проверяем именно те
+            # аргументы, с которыми инструмент будет вызван.
+            params = choice.get("args", {})
+            if name == "search_arxiv" and msg.topic:
+                params = {"query": msg.topic}
+            args = TOOLS[name].model_validate(params)
             if name == "search_arxiv":
-                if msg.topic:
-                    args = Search(query=msg.topic)
                 event["args"] = args.model_dump()
                 state.update(topic=args.query, papers=[], rows=[])
                 state["papers"] = papers.search(args.query, state["filters"], deadline)
