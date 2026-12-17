@@ -1,0 +1,12 @@
+{
+  "2201.03545v2": ["ConvNeXt", "ImageNet", "87.8% ImageNet top-1 accuracy"],
+  "2103.14030v2": ["Swin Transformer", "ImageNet-1K", "87.3 top-1 accuracy"],
+  "2012.12877v2": ["vision transformer", "ImageNet", "top-1 accuracy of 83.1%"],
+  "2010.11929v2": ["Vision Transformer (ViT)", "ImageNet", null],
+  "1905.11946v5": ["EfficientNet", "ImageNet", "84.3% top-1 accuracy"],
+  "1706.03762v7": ["Transformer", "WMT 2014 English-to-German", "28.4 BLEU"],
+  "1706.03762v7/fr": ["Transformer", "WMT 2014 English-to-French", "BLEU score of 41.8"],
+  "1907.11692v1": ["RoBERTa", "GLUE", null],
+  "1810.04805v2": ["BERT", "GLUE", "GLUE score to 80.5%"],
+  "1512.03385v1": ["residual learning framework", "ImageNet", "3.57% error"]
+}

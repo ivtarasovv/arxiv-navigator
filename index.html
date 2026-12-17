@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Навигатор по статьям · arXiv</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e31;--green:#006757;--muted:#586d6a;--line:#d7dfdc;--pale:#e5f2ee;--bg:#f6f7f4}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,nav{max-width:1140px;margin:auto;padding:0 32px}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{height:66px;flex-wrap:nowrap}
+.logo{display:flex;align-items:center;font-size:17px;font-weight:650;letter-spacing:-.4px;gap:9px}
+.logo svg{width:30px}
+.spacer{flex:1}
+#model,small,summary,.meta{font-size:13px;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font:normal clamp(32px,4vw,48px)/1.14 Georgia,serif;letter-spacing:-1.6px;margin:34px 0 9px}
+h2{font:normal 27px/1.25 Georgia,serif;letter-spacing:-.5px}
+h3{font-size:16px}
+.intro{color:var(--muted);margin-bottom:24px}
+button,input,select{font:inherit;color:inherit;border:1px solid #cdd9d5;border-radius:8px;padding:10px 12px;min-width:0;background:white;min-height:44px}
+button,summary{cursor:pointer}
+button{font-weight:550;transition:background .12s}
+button:hover{background:#eef5f2}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid #178779;outline-offset:2px}
+.primary{color:white;background:var(--green);border-color:var(--green);padding-inline:20px}
+.primary:hover{background:#004e41}
+button:disabled{opacity:.55;cursor:progress}
+.panel,dialog{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 2px 6px #173a3204}
+.formgrid{display:grid;grid-template-columns:1fr 1.65fr auto;gap:14px;align-items:end}
+.filters{grid-template-columns:1.28fr 1fr 1fr 1fr .65fr;margin-top:16px}
+label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:600}
+input,select{font-size:15px;font-weight:400;width:100%}
+label.inline{display:inline-flex;flex-direction:row;align-items:center;font-weight:400}
+input[type=checkbox]{min-height:16px;width:16px;accent-color:var(--green)}
+#examples{margin-top:16px;gap:14px}
+.link{padding:0;min-height:0;border:none;color:var(--green);font-size:14px;background:none}
+a,.link:hover{color:var(--green);text-underline-offset:3px;text-decoration:underline}
+section{margin:24px 0}
+#notice:not(:empty),#confirm{border-left:3px solid var(--green);background:var(--pale);padding:14px 18px;margin:16px 0}
+#notice[data-error=true]{background:#fdf0dc;border-color:#ab6511}
+#overview{margin:30px 0 16px}
+#overview p{margin:10px 0}
+#overview .row{margin-bottom:16px}
+.num{margin-right:7px;color:var(--green);font-size:13px;font-weight:600}
+#table{padding:0;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:740px;font-size:14px;table-layout:fixed}
+td,th{padding:16px 17px;text-align:left;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+th{background:#edf1ee;color:#46605b;font-size:13px}
+tr:last-child td{border:none}
+td:first-child,th:first-child{width:34%}
+td:last-child,th:last-child{width:26%}
+.title{font-weight:550;color:var(--ink);text-decoration:none}
+.title:hover{text-decoration:underline}
+td small{display:block;margin-top:6px;font-size:12px}
+.cite{background:none;color:var(--green);border:0;padding:0;min-height:0;text-align:left;line-height:1.5;text-decoration:underline dotted #75aaa0;text-underline-offset:4px;overflow-wrap:anywhere}
+.unknown{color:#956018;font-size:13px}
+#follow{display:flex;gap:10px;margin:20px 0}
+#follow button{flex:none}
+dialog{max-width:min(760px,94%);max-height:85vh;color:inherit;box-shadow:0 24px 90px #0e332b28}
+dialog::backdrop{background:#0d252956}
+blockquote{font:19px/1.6 Georgia,serif;margin:20px 0;border-left:3px solid var(--green);padding:0 16px;overflow-wrap:anywhere}
+#content p{margin-bottom:12px}
+#content button{margin:6px 0}
+#content .row{margin:12px 0}
+pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:16px}
+footer{padding:12px 0 40px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:780px){main,nav{padding:0 16px}.logo{font-size:15px}#model{display:none}.formgrid{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:span 2}.panel{padding:14px}nav button{font-size:13px;padding:6px}#follow{flex-wrap:wrap}#follow input{flex:1;min-width:200px}h1{margin-top:24px}}
+</style>
+<header><nav>
+<div class="logo"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#006757"/><path d="M7 11 16 6l9 5-9 5zM7 16l9 5 9-5M7 21l9 5 9-5" stroke="white" stroke-width="1.7" stroke-linejoin="round"/></svg>arXiv Navigator</div>
+<div class="spacer"></div><span id="model"></span>
+<button id="library">Библиотека</button>
+</nav></header>
+<main>
+<h1>Навигатор по научным статьям</h1>
+<p class="intro">Задайте вопрос и сравните методы, датасеты и результаты по первоисточникам.</p>
+<form class="panel" id="search">
+<div class="formgrid">
+<label>Тема на английском<input name="topic" value="ImageNet" placeholder="Например, machine translation" maxlength="100"></label>
+<label>Вопрос<input name="text" value="Какие подходы предложили авторы?" maxlength="1000" required></label>
+<button class="primary" id="submit">Найти статьи</button>
+</div>
+<div class="formgrid filters">
+<label>Источник<select name="source"><option value="demo">Демо · 13 статей</option><option value="arxiv">arXiv · онлайн</option></select></label>
+<label>С даты<input name="start" type="date" value="2019-01-01" required></label>
+<label>По дату<input name="end" type="date" value="2022-12-31" required></label>
+<label>Категория<input list="cats" placeholder="Все" name="category" value="cs.CV" maxlength="32"></label>
+<datalist id="cats"><option>cs.CV</option><option>cs.CL</option><option>cs.AI</option><option>cs.LG</option><option>stat.ML</option><option>math.AG</option></datalist>
+<label>Статей<select name="limit"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+</div>
+<div class="row" id="examples"><small>Примеры</small>
+<button type="button" class="link" data-example="0">ImageNet</button>
+<button type="button" class="link" data-example="1">BERT</button>
+<button type="button" class="link" data-example="2">Машинный перевод</button>
+<span class="spacer"></span><label class="inline" id="fullLabel" hidden><input name="full_text" type="checkbox">Читать открытый HTML</label>
+<button type="button" class="link" id="year">Последний год</button></div>
+</form>
+<div id="notice" role="status" aria-live="polite"></div>
+<section id="confirm" hidden><p id="card"></p><div class="row" style="margin-top:10px"><button class="primary" id="approve">Подтвердить</button><button id="cancel">Отмена</button></div></section>
+<section id="output" hidden>
+<div id="overview"></div>
+<div id="table" class="panel"></div>
+<form id="follow"><input name="text" maxlength="1000" placeholder="Уточнить по этим статьям, например «Какая точность?»" aria-label="Уточнение" required><button>Спросить</button></form>
+</section>
+<details id="trace" hidden><summary>Шаги агента</summary><pre></pre></details>
+<footer>Выборка ограничена указанным числом статей. При сравнении результатов учитывайте условия эксперимента.</footer>
+</main>
+<dialog id="dialog"><div class="row"><h2 id="modalTitle"></h2><span class="spacer"></span><button id="close">Закрыть</button></div><div id="content"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), search=$('search'), fields=search.elements
+const node=(tag,text='',cls='')=>{let el=document.createElement(tag);el.textContent=text;el.className=cls;return el}
+const button=(text,fn,cls='')=>{let b=node('button',text,cls);b.onclick=fn;return b}
+function link(text,url,cls=''){let a=node('a',text,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+let token=localStorage.navToken ||= crypto.randomUUID(), sid=localStorage.navSid, state, busy=false
+const notice=(text,error=false)=>{$('notice').textContent=text;$('notice').dataset.error=error}
+const errors={401:'Требуется авторизация.',409:'Сессия занята или карточка устарела.',410:'Время подтверждения истекло.',422:'Проверьте даты, категорию и поля запроса.'}
+async function api(path,body){
+ const res=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:JSON.stringify(body)})
+ if(!res.ok)throw Object.assign(Error(errors[res.status]||'Не удалось выполнить запрос. Попробуйте ещё раз.'),{status:res.status})
+ return res.json()
+}
+function modal(title){$('modalTitle').textContent=title;$('content').replaceChildren();$('dialog').showModal();return $('content')}
+$('close').onclick=()=>$('dialog').close()
+function cite(row,cell,label){
+ if(!cell.verified)return node('span','Не проверено','unknown')
+ return button(label||cell.value,()=>{
+  const body=modal('Цитата из статьи')
+  const where={title:'Заголовок',abstract:'Аннотация'}[cell.location]||'Абзац '+cell.location
+  body.append(node('p',row.title),node('small',row.id+' · '+where),node('blockquote',cell.quote),link('Открыть фрагмент на arXiv ↗',cell.url))
+ },'cite')
+}
+function table(rows){
+ const table=node('table'),head=table.createTHead().insertRow()
+ for(let text of ['Статья','Метод','Датасет','Метрика'])head.append(node('th',text))
+ const body=table.createTBody()
+ rows.forEach((r,i)=>{
+  let tr=body.insertRow(),td=tr.insertCell()
+  td.append(node('span',String(i+1).padStart(2,'0'),'num'),link(r.title,'https://arxiv.org/abs/'+r.id,'title'),node('small',r.date+' · '+r.id))
+  td.append(r.access.startsWith('http')?link('Открытый текст · лицензия',r.access):node('small',r.access))
+  for(let key of ['method','dataset','metric'])tr.insertCell().append(cite(r,r[key]))
+ })
+ return table
+}
+$('library').onclick=()=>{
+ const body=modal('Библиотека')
+ if(!state?.saved.length)body.append(node('p','Здесь появятся обзоры после подтверждения сохранения.'))
+ for(let item of [...state?.saved||[]].reverse()){
+  let details=node('details')
+  details.append(node('summary',item.topic+' · '+item.filters.start+' — '+item.filters.end+' · '+item.rows.length+' ст.'))
+  item.rows.forEach(r=>details.append(node('p',r.summary)))
+  details.append(table(item.rows));body.append(details)
+ }
+}
+function render(s){
+ state=s
+ $('library').textContent='Библиотека · '+s.saved.length
+ $('output').hidden=!s.rows.length
+ $('confirm').hidden=!s.pending
+ $('trace').hidden=!s.trace.length
+ $('trace').querySelector('pre').textContent=JSON.stringify(s.trace,null,2)
+ $('trace').querySelector('summary').textContent='Шаги агента · '+s.trace.length+' · '+((s.usage?.input||0)+(s.usage?.output||0))+' токенов · '+((s.elapsed_ms||0)/1000).toFixed(1)+' с'
+ notice(['ready','answer','pending'].includes(s.status)?'':s.message,!['saved','cancelled','ready','answer','pending'].includes(s.status))
+ if(s.pending)$('card').textContent=s.message+' '+s.pending.topic+' · '+s.pending.papers.join(', ')+' · до '+new Date(s.pending.expires*1000).toLocaleTimeString()
+ if(!s.rows.length)return
+ const top=node('div','','row')
+ top.append(node('h2',s.status==='answer'?s.message:'Обзор по теме «'+s.topic+'»'),node('span','','spacer'))
+ if(!s.pending)top.append(button('Сохранить обзор',()=>send({text:'Сохрани обзор'})))
+ const box=$('overview');box.replaceChildren(top)
+ if(s.status==='answer')box.append(node('p',s.question))
+ box.append(node('small',s.topic+' · '+s.filters.start+' — '+s.filters.end+' · '+(s.filters.category||'Все категории')+' · '+(s.filters.source==='demo'?'Демоданные':'arXiv')))
+ s.rows.forEach((r,i)=>{
+  let p=node('p');p.append(node('span',String(i+1).padStart(2,'0'),'num'))
+  if(r.method.verified&&r.method.value!==r.summary)p.append(cite(r,r.method),document.createTextNode(' — '))
+  if(s.focus==='metric'&&r.dataset.verified)p.append(cite(r,r.dataset),document.createTextNode(' · '))
+  if(r.answer.verified&&r.summary.length>90){
+   p.append(document.createTextNode(r.summary+' '),cite(r,r.answer,'Источник ↗'))
+  }else p.append(cite(r,r.answer,r.summary))
+  box.append(p)
+ })
+ box.append(node('small','Нажмите на подчёркнутое значение, чтобы посмотреть цитату и ссылку на фрагмент.'))
+ $('table').replaceChildren(table(s.rows))
+}
+async function send(data,endpoint='messages'){
+ if(busy)return
+ busy=true;notice(endpoint==='confirm'?'Проверяю подтверждение…':'Обрабатываю запрос…')
+ document.querySelectorAll('button').forEach(b=>b.disabled=true)
+ try{render(await api('/sessions/'+sid+'/'+endpoint,data))}
+ catch(error){notice(error.message,true)}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false)}
+}
+$('approve').onclick=()=>send({action_id:state.pending.action_id,approve:true},'confirm')
+$('cancel').onclick=()=>send({action_id:state.pending.action_id,approve:false},'confirm')
+search.onsubmit=e=>{
+ e.preventDefault()
+ const {topic,text,full_text,...filters}=Object.fromEntries(new FormData(search))
+ filters.full_text=!!full_text&&filters.source==='arxiv';filters.limit=Number(filters.limit)
+ send({topic,text,filters})
+}
+$('follow').onsubmit=e=>{e.preventDefault();send({text:e.target.elements.text.value});e.target.reset()}
+fields.source.onchange=()=>$('fullLabel').hidden=fields.source.value!=='arxiv'
+$('year').onclick=()=>{
+ let d=new Date();fields.end.value=d.toISOString().slice(0,10);d.setFullYear(d.getFullYear()-1);fields.start.value=d.toISOString().slice(0,10)
+ fields.source.value='arxiv';fields.source.onchange()
+}
+document.querySelectorAll('[data-example]').forEach(b=>b.onclick=()=>{
+ const examples=[['ImageNet','Какие подходы предложили авторы?','cs.CV','2019','2022'],['BERT','Какие метрики привели авторы?','cs.CL','2018','2019'],['machine translation','Какой BLEU получен для английского и немецкого?','cs.CL','2017','2017']]
+ const [topic,text,category,start,end]=examples[b.dataset.example]
+ Object.entries({topic,text,category,start:start+'-01-01',end:end+'-12-31',source:'demo',limit:3}).forEach(([k,v])=>fields[k].value=v)
+ fields.source.onchange()
+})
+async function init(){
+ const health=await api('/health')
+ $('model').textContent=health.provider==='rules'?'Без LLM':health.provider==='mlx'?'Локальная LLM':health.model
+ if(sid){try{state=await api('/sessions/'+sid)}catch(err){if(err.status!==404)throw err;sid=null}}
+ if(!sid){sid=localStorage.navSid=(await api('/sessions',{})).session_id;state=await api('/sessions/'+sid)}
+ if(state.filters){
+  for(const [k,v] of Object.entries(state.filters)){if(k==='full_text')fields[k].checked=v;else fields[k].value=v}
+  fields.topic.value=state.topic;fields.text.value=state.history.at(-1)?.question||fields.text.value; if(/^Сохрани обзор/i.test(fields.text.value))fields.text.value=state.history.at(-2)?.question||'Сравни подходы';fields.source.onchange()
+ }
+ render(state)
+}
+init().catch(err=>notice(err.message,true))
+</script>
+</html>
